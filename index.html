@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Finley Finance - Personal Financial Management Agent</title>
+    <meta name="description" content="Manage your personal finances, track expenses, set category budgets, receive savings recommendations, and compile monthly reports with Finley, your virtual AI financial agent.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="brand-logo">
+                <div class="logo-icon">
+                    <i data-lucide="sparkles" class="pulsing-logo"></i>
+                </div>
+                <span>Finley Finance</span>
+            </div>
+
+            <!-- Gamification Level & XP Sidebar Panel -->
+            <div class="user-level-panel">
+                <div class="level-header">
+                    <span class="level-title">Saver Level</span>
+                    <span class="level-badge-display" id="user-level-badge">Lvl 1</span>
+                </div>
+                <div class="level-xp-container">
+                    <div class="xp-bar-bg">
+                        <div class="xp-bar-fill" id="user-xp-bar" style="width: 0%"></div>
+                    </div>
+                    <div class="level-xp-text">
+                        <span id="user-xp-current">0</span> / <span id="user-xp-next">1000</span> XP
+                    </div>
+                </div>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-tab="dashboard" id="nav-dashboard">
+                    <i data-lucide="layout-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="transactions" id="nav-transactions">
+                    <i data-lucide="arrow-right-left"></i>
+                    <span>Transactions</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="budgets" id="nav-budgets">
+                    <i data-lucide="wallet"></i>
+                    <span>Budgets</span>
+                </a>
+                <a href="#" class="nav-item" data-tab="chat" id="nav-chat">
+                    <i data-lucide="bot" class="agent-nav-icon"></i>
+                    <span>Finley Agent</span>
+                    <span class="pulse-dot"></span>
+                </a>
+                <a href="#" class="nav-item" data-tab="reports" id="nav-reports">
+                    <i data-lucide="file-bar-chart"></i>
+                    <span>Monthly Reports</span>
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-icon-only" id="export-data-btn" title="Export Financial Data">
+                    <i data-lucide="download"></i>
+                    <span>Backup Data</span>
+                </button>
+                <button class="btn btn-secondary btn-icon-only" id="import-data-btn" title="Import Financial Data">
+                    <i data-lucide="upload"></i>
+                    <span>Restore</span>
+                </button>
+                <input type="file" id="import-file-input" style="display: none;" accept=".json">
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="main-header">
+                <div class="header-info">
+                    <h1 id="page-title">Financial Dashboard</h1>
+                    <p class="text-muted" id="page-subtitle">Welcome back! Here is your financial snapshot.</p>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" id="quick-add-transaction-btn">
+                        <i data-lucide="plus"></i>
+                        <span>Add Transaction</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Scrollable View Container -->
+            <div class="view-container">
+                
+                <!-- VIEW: DASHBOARD -->
+                <section id="view-dashboard" class="tab-view active">
+                    <!-- Stat Cards Grid -->
+                    <div class="stats-grid">
+                        <div class="stat-card balance-card">
+                            <div class="card-glow"></div>
+                            <div class="stat-header">
+                                <span class="stat-title">Net Balance</span>
+                                <div class="stat-icon balance"><i data-lucide="piggy-bank"></i></div>
+                            </div>
+                            <h2 class="stat-value" id="stat-net-balance">₹0.00</h2>
+                            <div class="stat-change" id="stat-balance-desc">Total accumulated savings</div>
+                        </div>
+
+                        <div class="stat-card income-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Total Income</span>
+                                <div class="stat-icon income"><i data-lucide="trending-up"></i></div>
+                            </div>
+                            <h2 class="stat-value text-emerald" id="stat-total-income">₹0.00</h2>
+                            <div class="stat-change text-emerald" id="stat-income-desc">
+                                <i data-lucide="arrow-up-right"></i> <span id="stat-income-sub">Inflow this month</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card expense-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Total Expenses</span>
+                                <div class="stat-icon expense"><i data-lucide="trending-down"></i></div>
+                            </div>
+                            <h2 class="stat-value text-rose" id="stat-total-expenses">₹0.00</h2>
+                            <div class="stat-change text-rose" id="stat-expense-desc">
+                                <i data-lucide="arrow-down-right"></i> <span id="stat-expense-sub">Outflow this month</span>
+                            </div>
+                        </div>
+
+                        <div class="stat-card savings-rate-card">
+                            <div class="stat-header">
+                                <span class="stat-title">Savings Rate</span>
+                                <div class="stat-icon savings-rate"><i data-lucide="percent"></i></div>
+                            </div>
+                            <h2 class="stat-value text-indigo" id="stat-savings-rate">0%</h2>
+                            <div class="stat-change text-indigo" id="stat-savings-rate-desc">Of total income saved</div>
+                        </div>
+                    </div>
+
+                    <!-- Banner / Agent Callout -->
+                    <div class="agent-callout-banner" id="agent-glowing-banner">
+                        <div class="agent-banner-avatar">
+                            <div class="agent-glow" id="finley-banner-glow"></div>
+                            <i data-lucide="bot" id="finley-banner-bot-icon"></i>
+                        </div>
+                        <div class="agent-banner-content">
+                            <h4 id="agent-banner-title">Finley Financial Analysis</h4>
+                            <p id="agent-quick-insight">Scanning your financials... Add transactions to get started!</p>
+                        </div>
+                        <button class="btn btn-indigo" onclick="switchTab('chat')">Talk to Finley</button>
+                    </div>
+
+                    <!-- Visual Analytics Row 1: Category Chart & Savings Forecast Line Chart -->
+                    <div class="content-grid-2col">
+                        <!-- Chart Card -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3>Expense Breakdown</h3>
+                                <span class="text-muted">By category</span>
+                            </div>
+                            <div class="card-body chart-wrapper">
+                                <canvas id="expenseCategoryChart"></canvas>
+                                <div id="empty-chart-state" class="empty-state">
+                                    <i data-lucide="pie-chart" class="empty-state-icon"></i>
+                                    <p>No expense data available to display.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Projections Forecast Card -->
+                        <div class="card chart-card">
+                            <div class="card-header">
+                                <h3>12-Month Savings Forecast</h3>
+                                <span class="text-muted">Growth projections</span>
+                            </div>
+                            <div class="card-body chart-wrapper">
+                                <canvas id="savingsProjectionChart"></canvas>
+                                <div id="empty-projection-state" class="empty-state">
+                                    <i data-lucide="line-chart" class="empty-state-icon"></i>
+                                    <p>Add regular income to map forecast paths.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Analytics Row 2: Cashflow flowchart & budgets progress -->
+                    <div class="content-grid-2col">
+                        <!-- Cashflow Distribution Card -->
+                        <div class="card cashflow-card">
+                            <div class="card-header">
+                                <h3>Cashflow Flowchart</h3>
+                                <span class="text-muted">Dynamic capital allocation split</span>
+                            </div>
+                            <div class="card-body flex-center" style="min-height: 250px;">
+                                <div class="cashflow-tree" id="cashflow-diagram">
+                                    <!-- Rendered dynamically via js -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Budget Limits Card -->
+                        <div class="card budgets-summary-card">
+                            <div class="card-header">
+                                <h3>Category Budgets</h3>
+                                <button class="btn btn-text text-indigo" onclick="switchTab('budgets')">Configure</button>
+                            </div>
+                            <div class="card-body" id="budgets-progress-list">
+                                <!-- Budgets progress bars will be rendered dynamically -->
+                                <div id="empty-budgets-state" class="empty-state">
+                                    <i data-lucide="wallet" class="empty-state-icon"></i>
+                                    <p>No budgets configured. Set limits to track your goals!</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Analytics Row 3: Calendar Heatmap & Badges Grid -->
+                    <div class="content-grid-2col">
+                        <!-- Daily Spending Heatmap Card -->
+                        <div class="card heatmap-card">
+                            <div class="card-header">
+                                <h3>Daily Spending Heatmap</h3>
+                                <span class="text-muted" id="heatmap-month-label">Current Month</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="heatmap-calendar-grid" id="heatmap-grid">
+                                    <!-- Dynamic calendar cells -->
+                                </div>
+                                <div class="heatmap-scale">
+                                    <span class="scale-label">Zero Outflow</span>
+                                    <div class="scale-block scale-zero"></div>
+                                    <div class="scale-block scale-low"></div>
+                                    <div class="scale-block scale-med"></div>
+                                    <div class="scale-block scale-high"></div>
+                                    <span class="scale-label">High Outflow</span>
+                                </div>
+                                <div id="heatmap-day-details" class="heatmap-day-details-panel">
+                                    <div class="details-header">
+                                        <span id="heatmap-detail-date">Select a cell to review logs</span>
+                                        <button class="btn-close-sm" onclick="closeHeatmapDetails()">&times;</button>
+                                    </div>
+                                    <ul class="details-list" id="heatmap-detail-list">
+                                        <!-- Daily items -->
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Achievements / Badges Card -->
+                        <div class="card achievements-card">
+                            <div class="card-header">
+                                <h3>Achievements & Milestones</h3>
+                                <span class="badge badge-income" id="unlocked-badges-count">0 / 6 Unlocked</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="badges-grid">
+                                    <div class="badge-item locked" id="badge-first-log" title="First Log: Log your first expense or income transaction">
+                                        <div class="badge-icon"><i data-lucide="pen-tool"></i></div>
+                                        <div class="badge-name">First Log</div>
+                                    </div>
+                                    <div class="badge-item locked" id="badge-saver" title="Smart Saver: Achieve a monthly savings rate of 20% or higher">
+                                        <div class="badge-icon"><i data-lucide="shield-check"></i></div>
+                                        <div class="badge-name">Smart Saver</div>
+                                    </div>
+                                    <div class="badge-item locked" id="badge-super-saver" title="Wealth Builder: Achieve a monthly savings rate of 35% or higher">
+                                        <div class="badge-icon"><i data-lucide="award"></i></div>
+                                        <div class="badge-name">Wealth Builder</div>
+                                    </div>
+                                    <div class="badge-item locked" id="badge-budget-boss" title="Budget Boss: Maintain budgets for at least 3 categories and stay under limit on all of them">
+                                        <div class="badge-icon"><i data-lucide="crown"></i></div>
+                                        <div class="badge-name">Budget Boss</div>
+                                    </div>
+                                    <div class="badge-item locked" id="badge-sub-buster" title="Sub Buster: Flag or audit active subscriptions to trim waste">
+                                        <div class="badge-icon"><i data-lucide="scissors"></i></div>
+                                        <div class="badge-name">Sub Buster</div>
+                                    </div>
+                                    <div class="badge-item locked" id="badge-zero-spend" title="Zero Waste: Have at least one calendar day with zero logged expenses">
+                                        <div class="badge-icon"><i data-lucide="zap"></i></div>
+                                        <div class="badge-name">Zero Waste</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Visual Analytics Row 4: Subscription Scanner & Recent Transactions -->
+                    <div class="content-grid-2col">
+                        <!-- Subscription Scanner Card -->
+                        <div class="card subscriptions-card">
+                            <div class="card-header">
+                                <h3>Subscription Scanner</h3>
+                                <span class="badge badge-expense" id="sub-total-burden">₹0.00 / mo</span>
+                            </div>
+                            <div class="card-body">
+                                <div class="subscriptions-list" id="subscriptions-container">
+                                    <!-- Dynamic list of flagged subscriptions -->
+                                </div>
+                                <div id="empty-subs-state" class="empty-state">
+                                    <i data-lucide="repeat" class="empty-state-icon"></i>
+                                    <p>No recurring subscriptions detected. Log monthly bills (e.g. Netflix, Wifi, Phone) to scan.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Transactions Card -->
+                        <div class="card recent-transactions-card">
+                            <div class="card-header">
+                                <h3>Recent Activity</h3>
+                                <button class="btn btn-text text-indigo" onclick="switchTab('transactions')">View All</button>
+                            </div>
+                            <div class="card-body">
+                                <div class="table-responsive">
+                                    <table class="table">
+                                        <thead>
+                                            <tr>
+                                                <th>Description</th>
+                                                <th>Category</th>
+                                                <th>Date</th>
+                                                <th>Type</th>
+                                                <th class="text-right">Amount</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="dashboard-recent-transactions">
+                                            <!-- Rendered dynamically -->
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div id="empty-dashboard-transactions" class="empty-state">
+                                    <i data-lucide="receipt" class="empty-state-icon"></i>
+                                    <p>No transactions added yet. Click "Add Transaction" to add your first expense or income.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: TRANSACTIONS -->
+                <section id="view-transactions" class="tab-view">
+                    <div class="filters-container card">
+                        <div class="filters-header">
+                            <h3>Filter & Search</h3>
+                            <button class="btn btn-secondary btn-sm" id="clear-filters-btn">Reset Filters</button>
+                        </div>
+                        <div class="filters-grid">
+                            <div class="filter-group">
+                                <label for="search-input">Search Description</label>
+                                <div class="input-icon-wrapper">
+                                    <i data-lucide="search" class="input-icon"></i>
+                                    <input type="text" id="search-input" placeholder="e.g. Grocery store...">
+                                </div>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-type">Type</label>
+                                <select id="filter-type">
+                                    <option value="all">All Types</option>
+                                    <option value="income">Income</option>
+                                    <option value="expense">Expense</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-category">Category</label>
+                                <select id="filter-category">
+                                    <option value="all">All Categories</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label for="filter-sort">Sort By</label>
+                                <select id="filter-sort">
+                                    <option value="date-desc">Newest First</option>
+                                    <option value="date-asc">Oldest First</option>
+                                    <option value="amount-desc">Amount: High to Low</option>
+                                    <option value="amount-asc">Amount: Low to High</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card transactions-list-card">
+                        <div class="card-header">
+                            <h3>Transaction Log</h3>
+                            <span class="badge" id="transactions-count-badge">0 Transactions</span>
+                        </div>
+                        <div class="card-body">
+                            <div class="table-responsive">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>Description</th>
+                                            <th>Category</th>
+                                            <th>Date</th>
+                                            <th>Type</th>
+                                            <th class="text-right">Amount</th>
+                                            <th class="text-right">Action</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="transactions-table-body">
+                                        <!-- Rendered dynamically -->
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div id="empty-transactions-state" class="empty-state">
+                                <i data-lucide="search" class="empty-state-icon"></i>
+                                <p>No transactions match your filters.</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: BUDGETS -->
+                <section id="view-budgets" class="tab-view">
+                    <div class="content-grid-2col">
+                        <!-- Budget Config Form -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Set Category Budgets</h3>
+                                <p class="text-muted">Define monthly spending limits for categories</p>
+                            </div>
+                            <div class="card-body">
+                                <form id="budget-form" class="standard-form">
+                                    <div class="form-group">
+                                        <label for="budget-category">Category</label>
+                                        <select id="budget-category" required>
+                                            <option value="" disabled selected>Select Category</option>
+                                            <option value="Food & Dining">Food & Dining</option>
+                                            <option value="Rent & Housing">Rent & Housing</option>
+                                            <option value="Utilities">Utilities</option>
+                                            <option value="Entertainment">Entertainment</option>
+                                            <option value="Transportation">Transportation</option>
+                                            <option value="Shopping">Shopping</option>
+                                            <option value="Healthcare">Healthcare</option>
+                                            <option value="Education">Education</option>
+                                            <option value="Other Expenses">Other Expenses</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="budget-limit">Monthly Limit (₹)</label>
+                                        <input type="number" id="budget-limit" min="1" step="any" placeholder="Enter budget limit" required>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary btn-block">Save Budget Limit</button>
+                                </form>
+                            </div>
+                        </div>
+
+                        <!-- Budget Standings -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Current Standings</h3>
+                                <span class="text-muted">Budget limits tracker</span>
+                            </div>
+                            <div class="card-body" id="budgets-details-list">
+                                <!-- Loaded dynamically with details & edit/delete triggers -->
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: CHAT / FINANCIAL AGENT -->
+                <section id="view-chat" class="tab-view">
+                    <div class="chat-layout card">
+                        <!-- Chat Sidebar (Insights Panel & Persona Switches) -->
+                        <div class="chat-insights-panel">
+                            <div class="agent-profile">
+                                <div class="agent-avatar-large" id="finley-chat-avatar">
+                                    <div class="avatar-glow" id="finley-chat-glow"></div>
+                                    <i data-lucide="bot" id="finley-chat-bot-icon"></i>
+                                </div>
+                                <h3>Finley Financial Agent</h3>
+                                <p class="badge-agent-status"><span class="pulse-indicator"></span> Online & Auditing</p>
+                            </div>
+
+                            <!-- Creative Selector: Agent Persona -->
+                            <div class="persona-selector-container">
+                                <h4>Agent Persona</h4>
+                                <div class="persona-btn-group">
+                                    <button class="btn-persona active" data-persona="zen" id="persona-btn-zen" title="Friendly, calming, encouraging advice">
+                                        <i data-lucide="smile"></i>
+                                        <span>Zen Coach</span>
+                                    </button>
+                                    <button class="btn-persona" data-persona="drill" id="persona-btn-drill" title="Strict, blunt, capital roasts on budgets">
+                                        <i data-lucide="swords"></i>
+                                        <span>Enforcer</span>
+                                    </button>
+                                    <button class="btn-persona" data-persona="wealth" id="persona-btn-wealth" title="Professional formulas, liquidity metrics, investments">
+                                        <i data-lucide="gem"></i>
+                                        <span>Advisor</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="quick-stats-mini">
+                                <h4>Instant Context</h4>
+                                <div class="mini-stat">
+                                    <span>Savings Rate:</span>
+                                    <strong id="mini-savings-rate">0%</strong>
+                                </div>
+                                <div class="mini-stat">
+                                    <span>Highest Expense Category:</span>
+                                    <strong id="mini-highest-expense">None</strong>
+                                </div>
+                                <div class="mini-stat">
+                                    <span>Over Budget Count:</span>
+                                    <strong id="mini-over-budget" class="text-rose">0</strong>
+                                </div>
+                            </div>
+
+                            <div class="chat-hints">
+                                <h4>Suggested Prompts</h4>
+                                <button class="btn btn-secondary btn-sm prompt-suggestion">Analyze my spending</button>
+                                <button class="btn btn-secondary btn-sm prompt-suggestion">How can I save ₹5,000?</button>
+                                <button class="btn btn-secondary btn-sm prompt-suggestion">Check my budget status</button>
+                                <button class="btn btn-secondary btn-sm prompt-suggestion">Compare my income vs expenses</button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Conversation Area -->
+                        <div class="chat-conversation-area">
+                            <div class="chat-messages-container" id="chat-messages-box">
+                                <!-- Messages will load here -->
+                            </div>
+
+                            <div class="chat-input-container">
+                                <form id="chat-form" class="chat-input-form">
+                                    <input type="text" id="chat-input" placeholder="Ask Finley about your expenses, saving recommendations..." autocomplete="off" required>
+                                    <button type="submit" class="btn btn-indigo btn-circle" title="Send Message">
+                                        <i data-lucide="send"></i>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW: MONTHLY REPORTS -->
+                <section id="view-reports" class="tab-view">
+                    <div class="reports-control-panel card">
+                        <div class="reports-header-row">
+                            <div class="report-select-group">
+                                <label for="report-month-select">Select Month</label>
+                                <input type="month" id="report-month-select" class="form-control">
+                            </div>
+                            <div class="report-actions-row">
+                                <button class="btn btn-indigo" id="generate-report-btn">Generate Statement</button>
+                                <button class="btn btn-secondary" id="print-report-btn" disabled>
+                                    <i data-lucide="printer"></i>
+                                    <span>Print Report</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- The Printable Statement Report -->
+                    <div class="report-document-card card" id="report-document" style="display: none;">
+                        <div class="report-doc-glow"></div>
+                        <div class="report-doc-header">
+                            <div class="report-doc-brand">
+                                <div class="logo-icon"><i data-lucide="sparkles"></i></div>
+                                <span>Finley Finance Statement</span>
+                            </div>
+                            <div class="report-doc-meta">
+                                <h2 id="report-doc-title">June 2026 Financial Report</h2>
+                                <span class="text-muted" id="report-doc-generated-on">Generated: Jun 11, 2026</span>
+                            </div>
+                        </div>
+
+                        <hr class="report-divider">
+
+                        <!-- Mini Cards inside Report -->
+                        <div class="report-stats-grid">
+                            <div class="report-stat-item">
+                                <span class="report-stat-label">Net Inflow</span>
+                                <span class="report-stat-value" id="report-net-inflow">₹0.00</span>
+                            </div>
+                            <div class="report-stat-item">
+                                <span class="report-stat-label">Total Earned</span>
+                                <span class="report-stat-value text-emerald" id="report-total-earned">₹0.00</span>
+                            </div>
+                            <div class="report-stat-item">
+                                <span class="report-stat-label">Total Spent</span>
+                                <span class="report-stat-value text-rose" id="report-total-spent">₹0.00</span>
+                            </div>
+                            <div class="report-stat-item">
+                                <span class="report-stat-label">Savings Margin</span>
+                                <span class="report-stat-value text-indigo" id="report-savings-margin">0%</span>
+                            </div>
+                        </div>
+
+                        <div class="content-grid-2col report-details-grid">
+                            <!-- Left: Categories Breakdown -->
+                            <div class="report-block">
+                                <h4>Expense Breakdown by Category</h4>
+                                <div class="report-chart-container">
+                                    <canvas id="reportCategoryChart"></canvas>
+                                </div>
+                                <div class="report-category-list" id="report-categories-list">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+
+                            <!-- Right: Budget Adherence -->
+                            <div class="report-block">
+                                <h4>Budget Adherence & Limits</h4>
+                                <div class="report-budgets-list" id="report-budgets-list">
+                                    <!-- Rendered dynamically -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="report-divider">
+
+                        <!-- AI Agent Feedback Block -->
+                        <div class="report-agent-feedback">
+                            <div class="report-agent-title">
+                                <i data-lucide="bot"></i>
+                                <span>Finley Financial Review & Recommendations</span>
+                            </div>
+                            <div class="report-agent-body" id="report-agent-notes">
+                                <!-- AI Evaluation is written here -->
+                            </div>
+                        </div>
+
+                        <div class="report-doc-footer">
+                            <p>Finley Finance Agent - Helping you make smarter financial decisions.</p>
+                            <p class="report-stamp">SECURE LOCAL ENCRYPTED DATA</p>
+                        </div>
+                    </div>
+
+                    <!-- Empty Report State -->
+                    <div class="card empty-state" id="report-empty-state">
+                        <i data-lucide="file-text" class="empty-state-icon"></i>
+                        <h3>Generate Monthly Report</h3>
+                        <p>Select a month and click "Generate Statement" to compile a detailed financial report containing your statistics, charts, budget logs, and Finley's custom recommendations.</p>
+                    </div>
+                </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: ADD TRANSACTION -->
+    <div class="modal-backdrop" id="transaction-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="transaction-modal-title">Add Transaction</h3>
+                <button class="btn-close" id="close-transaction-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="transaction-form" class="standard-form">
+                    <input type="hidden" id="edit-transaction-id">
+                    
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label>Transaction Type</label>
+                            <div class="toggle-buttons">
+                                <label class="toggle-btn flex-1 active">
+                                    <input type="radio" name="transaction-type" value="expense" checked required>
+                                    <span>Expense</span>
+                                </label>
+                                <label class="toggle-btn flex-1">
+                                    <input type="radio" name="transaction-type" value="income">
+                                    <span>Income</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group flex-1">
+                            <label for="transaction-amount">Amount (₹)</label>
+                            <input type="number" id="transaction-amount" step="any" min="0.01" placeholder="0.00" required>
+                        </div>
+                        <div class="form-group flex-1">
+                            <label for="transaction-date">Date</label>
+                            <input type="date" id="transaction-date" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction-category">Category</label>
+                        <select id="transaction-category" required>
+                            <!-- Options rendered based on type selection -->
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="transaction-description">Description</label>
+                        <input type="text" id="transaction-description" placeholder="e.g. Weekly Groceries" required>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" id="cancel-transaction-modal-btn">Cancel</button>
+                        <button type="submit" class="btn btn-primary" id="save-transaction-btn">Save Transaction</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: SUBSCRIPTION CANCELLATION TEMPLATE -->
+    <div class="modal-backdrop" id="cancel-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3>Subscription Cancel Assistant</h3>
+                <button class="btn-close" id="close-cancel-modal-btn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p class="text-muted" style="margin-bottom: 1rem; font-size: 0.9rem;">Copy the cancelation letter generated by Finley below to send to your service provider:</p>
+                <div class="template-container" style="background: rgba(10, 15, 30, 0.4); border: 1px solid var(--border-glass); border-radius: 10px; padding: 1rem; margin-bottom: 1.5rem;">
+                    <textarea id="cancel-email-textarea" readonly style="width: 100%; height: 200px; background: transparent; border: none; color: var(--text-primary); font-family: var(--font-primary); font-size: 0.9rem; resize: none; outline: none; line-height: 1.5;"></textarea>
+                </div>
+                <div class="modal-footer" style="margin-top: 0;">
+                    <button type="button" class="btn btn-secondary" id="cancel-modal-close-btn-2">Close</button>
+                    <button type="button" class="btn btn-indigo" id="copy-cancel-email-btn">
+                        <i data-lucide="copy" style="width: 16px; height: 16px;"></i>
+                        <span>Copy to Clipboard</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ChartJS library from CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
